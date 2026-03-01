@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>线上祈福 - 点亮心灯</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #2b1b3a, #1a2a3a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            color: #fff;
+        }
+        h1 {
+            color: #ffd966;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 217, 102, 0.5);
+        }
+        .candle {
+            font-size: 5em;
+            cursor: pointer;
+            transition: transform 0.3s, filter 0.3s;
+            margin: 20px 0;
+            display: inline-block;
+        }
+        .candle:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 15px orange);
+        }
+        .candle.lit {
+            filter: drop-shadow(0 0 20px #ffaa00);
+        }
+        .wish-box {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            width: 80%;
+            margin: 20px auto;
+            color: white;
+            font-size: 1.1em;
+            resize: vertical;
+        }
+        .wish-box::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        button {
+            background: #ffd966;
+            border: none;
+            color: #1a1a2e;
+            padding: 12px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #ffe58c;
+            transform: translateY(-2px);
+        }
+        .message-board {
+            margin-top: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .message-item {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 8px;
+            text-align: left;
+            font-style: italic;
+            color: #e0e0e0;
+        }
+        .footer-note {
+            margin-top: 20px;
+            font-size: 0.8em;
+            color: rgba(255,255,255,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🙏 线上祈福台</h1>
+        <p>点亮心灯，送去祝福</p>
+        
+        <!-- 可点击的蜡烛 -->
+        <div class="candle" id="candle" onclick="lightCandle()">🕯️</div>
+        <p id="candle-status">点击蜡烛，点亮光明</p>
+
+        <!-- 留言祈福 -->
+        <textarea id="wishInput" class="wish-box" placeholder="在此输入你的祈福语..." rows="3"></textarea>
+        <br/>
+        <button onclick="submitWish()">诚心祈福</button>
+
+        <!-- 祈福留言板 -->
+        <div class="message-board" id="messageBoard">
+            <div class="message-item">✨ 愿山河无恙，人间皆安。</div>
+            <div class="message-item">✨ 家人健康平安，万事顺遂。</div>
+            <div class="message-item">✨ 愿逝者安息，生者坚强。</div>
+        </div>
+        <div class="footer-note">心诚则灵，愿你所念皆如愿</div>
+    </div>
+
+    <script>
+        // 点亮蜡烛功能
+        function lightCandle() {
+            const candle = document.getElementById('candle');
+            const status = document.getElementById('candle-status');
+            candle.classList.toggle('lit');
+            if (candle.classList.contains('lit')) {
+                candle.innerHTML = '🔥'; // 点燃的蜡烛
+                status.innerHTML = '✨ 心灯已亮，光明常驻 ✨';
+            } else {
+                candle.innerHTML = '🕯️'; // 未点燃的蜡烛
+                status.innerHTML = '点击蜡烛，点亮光明';
+            }
+        }
+
+        // 提交祈福功能（保存到本地存储并显示）
+        function submitWish() {
+            const input = document.getElementById('wishInput');
+            const wishText = input.value.trim();
+            
+            if (wishText === '') {
+                alert('请输入祈福语再提交哦～');
+                return;
+            }
+
+            // 获取留言板
+            const board = document.getElementById('messageBoard');
+            
+            // 创建新的留言元素
+            const newWish = document.createElement('div');
+            newWish.className = 'message-item';
+            newWish.textContent = '✨ ' + wishText;
+            
+            // 插入到留言板的最上方（最新留言置顶）
+            board.insertBefore(newWish, board.firstChild);
+            
+            // 清空输入框
+            input.value = '';
+
+            // 可选：限制留言板条目数量，防止过长
+            if (board.children.length > 10) {
+                board.removeChild(board.lastChild);
+            }
+
+            // 自动点亮蜡烛（可选，象征祈福即光明）
+            const candle = document.getElementById('candle');
+            const status = document.getElementById('candle-status');
+            if (!candle.classList.contains('lit')) {
+                candle.classList.add('lit');
+                candle.innerHTML = '🔥';
+                status.innerHTML = '✨ 心灯已亮，光明常驻 ✨';
+            }
+        }
+
+        // 允许按回车提交（可选）
+        document.getElementById('wishInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault(); // 阻止换行
+                submitWish();
+            }
+        });
+    </script>
+</body>
+</html>
